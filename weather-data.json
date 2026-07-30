@@ -1,0 +1,18 @@
+{
+  "defaultCity": "Lima",
+  "savedCities": [
+    {
+      "name": "Lima",
+      "latitude": -12.04318,
+      "longitude": -77.02824,
+      "country": "Perú"
+    },
+    {
+      "name": "Bogotá",
+      "latitude": 4.60971,
+      "longitude": -74.08175,
+      "country": "Colombia"
+    }
+  ],
+  "unit": "celsius"
+}

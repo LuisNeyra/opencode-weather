@@ -1,8 +1,13 @@
 {
   "name": "02-weather",
-  "module": "index.ts",
+  "module": "src/index.ts",
   "type": "module",
   "private": true,
+  "scripts": {
+    "build": "bun build --compile index.ts --outfile weather",
+    "start": "bun run index.ts",
+    "dev": "bun run index.ts --watch"
+  },
   "devDependencies": {
     "@types/bun": "latest"
   },
