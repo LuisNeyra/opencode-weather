@@ -12,20 +12,37 @@ Weather CLI built with **Bun + TypeScript**. Menu-driven CLI with city search, w
 - **Build**: `bun build index.ts --compile --outfile=weather` produces a standalone binary.
 - **Types**: TypeScript with `verbatimModuleSyntax` — use `import type` for type-only imports.
 - **Env**: Bun auto-loads `.env`. No dotenv needed.
-- **Colors**: ANSI escape codes via `src/colors.ts` (cyan menu, yellow temp, green ok, red error).
+- **Colors**: ANSI escape codes via `src/utils/colors.ts` (cyan, yellow, green, red, magenta).
 
 ## Project structure
 
 ```
 src/
-  index.ts      — entrypoint (redundant; root index.ts is canonical)
-  types.ts      — City, Config, TemperatureUnit, WeatherData
-  storage.ts    — loadConfig / saveConfig → ~/.config/weather-cli/weather-data.json
-  geocoding.ts  — searchCity(query) → City[] (count=5)
-  forecast.ts   — fetchWeather(city, unit) → WeatherData
-  menu.ts       — banner + loop + option handlers
-  colors.ts     — ANSI color helpers
-index.ts         — canonical entrypoint
+├── actions/
+│   ├── getWeather.ts       # Clima de ciudad default (op1) y todas (op2)
+│   ├── addCity.ts          # Buscar y agregar ciudad (op3)
+│   ├── removeCity.ts       # Eliminar ciudad (op4)
+│   ├── setDefaultCity.ts   # Establecer ciudad default (op5)
+│   └── listCities.ts       # Helper de formato de ciudades
+├── api/
+│   ├── geocoding.ts        # searchCity(query) → City[] (OpenMeteo)
+│   └── weather.ts          # fetchWeather(city, unit) → WeatherData
+├── presentation/
+│   ├── menu.ts             # Bucle principal y enrutamiento
+│   ├── output.ts           # printBanner, printWeather, printSuccess/Error, printCityList
+│   └── input.ts            # askQuestion, askSelection, pressEnter
+├── storage/
+│   ├── citiesStorage.ts    # loadCities / saveCities → cities.json
+│   └── settingsStorage.ts  # loadSettings / saveSettings → settings.json
+├── types/
+│   ├── City.ts             # City interface
+│   ├── Weather.ts          # TemperatureUnit, WeatherData
+│   └── MenuOption.ts       # MenuOption interface
+├── utils/
+│   ├── colors.ts           # cyan, yellow, green, red, magenta
+│   ├── constants.ts        # URLs de API, nombres de archivos
+│   └── format.ts           # cityDisplay(city)
+└── index.ts                # Entrypoint
 ```
 
 ## Weather API (OpenMeteo)
@@ -46,8 +63,8 @@ Free, no API key. Two-step flow:
 
 ## Conventions
 
-- CLI menu with box-drawing characters and ANSI colors (cyan banner, yellow temp, green/red messages).
-- Config persists at `~/.config/weather-cli/weather-data.json` (respects `XDG_CONFIG_HOME`).
+- CLI menu with box-drawing characters and ANSI colors (options: cyan/yellow/green/magenta intercalados, temp yellow, success green, errors red).
+- Config persists at `~/.config/weather-cli/` (respects `XDG_CONFIG_HOME`) in two files: `cities.json` y `settings.json`.
 - Geocoding returns up to 5 results; user picks when names are ambiguous.
 - Temperature unit: celsius or fahrenheit (toggle in menu).
 - No lint/format config or CI present.

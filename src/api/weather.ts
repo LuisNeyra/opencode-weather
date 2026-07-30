@@ -1,4 +1,6 @@
-import type { City, TemperatureUnit, WeatherData } from "./types";
+import type { City } from "../types/City";
+import type { TemperatureUnit, WeatherData } from "../types/Weather";
+import { FORECAST_URL } from "../utils/constants";
 
 interface ForecastResponse {
   current: {
@@ -11,7 +13,7 @@ interface ForecastResponse {
 
 export async function fetchWeather(city: City, unit: TemperatureUnit): Promise<WeatherData> {
   const unitParam = unit === "fahrenheit" ? "&temperature_unit=fahrenheit" : "";
-  const url = `https://api.open-meteo.com/v1/forecast?latitude=${city.latitude}&longitude=${city.longitude}&current=temperature_2m${unitParam}`;
+  const url = `${FORECAST_URL}?latitude=${city.latitude}&longitude=${city.longitude}&current=temperature_2m${unitParam}`;
 
   const res = await fetch(url);
   if (!res.ok) throw new Error(`Error HTTP ${res.status}`);

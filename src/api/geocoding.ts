@@ -1,4 +1,5 @@
-import type { City } from "./types";
+import type { City } from "../types/City";
+import { GEOCODING_URL } from "../utils/constants";
 
 interface GeocodingResult {
   name: string;
@@ -13,7 +14,7 @@ interface GeocodingResponse {
 }
 
 export async function searchCity(query: string): Promise<City[]> {
-  const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=5&language=es&format=json`;
+  const url = `${GEOCODING_URL}?name=${encodeURIComponent(query)}&count=5&language=es&format=json`;
 
   const res = await fetch(url);
   if (!res.ok) return [];

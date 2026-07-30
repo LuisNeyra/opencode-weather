@@ -1,3 +1,3 @@
-import { run } from "./menu";
+import { run } from "./presentation/menu";
 
 await run();
