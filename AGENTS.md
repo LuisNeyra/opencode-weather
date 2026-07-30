@@ -1,29 +1,38 @@
 # AGENTS.md
 
-Weather CLI built with **Bun + typeScript**. Early stage: `ìndex.ts` is a stub; the app described in `README.md`(Spanish) is not yet implemented.
+Weather CLI built with **Bun + TypeScript**. Menu-driven CLI with city search, weather display, and persistent config.
 
 ## Stack
 
 - **Runtime**: Bun (not Node.js). Use `bun index.ts` (or `bun run index.ts`). Do not introduce `node`, `npm`, `pnpm`, `yarn`, `ts-node`, or `dotenv`.
 - **Install**: `bun install`
-- **Test**: `bun test`(none exist yet; use `bun:test`when adding)
+- **Test**: `bun test` (uses `bun:test`)
 - **Execute a package**: `bun <pkg>`
-- **Bun auto-loads `.env`- do not add a dotenv loader.
+- **Bun auto-loads `.env`** — do not add a dotenv loader.
 - **Build**: `bun build index.ts --compile --outfile=weather` produces a standalone binary.
 - **Types**: TypeScript with `verbatimModuleSyntax` — use `import type` for type-only imports.
 - **Env**: Bun auto-loads `.env`. No dotenv needed.
+- **Colors**: ANSI escape codes via `src/colors.ts` (cyan menu, yellow temp, green ok, red error).
 
 ## Project structure
 
-- `index.ts` — entrypoint (currently a stub, needs the CLI implementation).
-- No other source files. Add them as needed in the root.
-- `bun-instructions.md` — generic Bun reference guide (not repo-specific).
+```
+src/
+  index.ts      — entrypoint (redundant; root index.ts is canonical)
+  types.ts      — City, Config, TemperatureUnit, WeatherData
+  storage.ts    — loadConfig / saveConfig → ~/.config/weather-cli/weather-data.json
+  geocoding.ts  — searchCity(query) → City[] (count=5)
+  forecast.ts   — fetchWeather(city, unit) → WeatherData
+  menu.ts       — banner + loop + option handlers
+  colors.ts     — ANSI color helpers
+index.ts         — canonical entrypoint
+```
 
 ## Weather API (OpenMeteo)
 
 Free, no API key. Two-step flow:
 
-1. **Geocoding**: `GET https://geocoding-api.open-meteo.com/v1/search?name={city}&count=1&format=json`
+1. **Geocoding**: `GET https://geocoding-api.open-meteo.com/v1/search?name={city}&count=5&language=es&format=json`
 2. **Forecast**: `GET https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}&current=temperature_2m`
 
 ## Commands
@@ -37,7 +46,9 @@ Free, no API key. Two-step flow:
 
 ## Conventions
 
-- CLI menu with box-drawing characters (see README for expected UI).
-- City state (default city, saved cities, temperature unit) — persist however makes sense (no pattern set yet).
+- CLI menu with box-drawing characters and ANSI colors (cyan banner, yellow temp, green/red messages).
+- Config persists at `~/.config/weather-cli/weather-data.json` (respects `XDG_CONFIG_HOME`).
+- Geocoding returns up to 5 results; user picks when names are ambiguous.
+- Temperature unit: celsius or fahrenheit (toggle in menu).
 - No lint/format config or CI present.
-- `bun-instructions.md` is a Cursor rule with that doesn't apply (frontend, `Bun.serve`, sqlite/redis/postgres, HTML imports). Ignore it unless the task actually needs those.
+- `bun-instructions.md` is a Cursor rule that doesn't apply (frontend, `Bun.serve`, sqlite/redis/postgres, HTML imports). Ignore it unless the task actually needs those.

@@ -1,11 +1,15 @@
 import type { Config } from "./types";
-import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
+import { homedir } from "node:os";
 
-const FILE_NAME = "weather-data.json";
+function getDataDir(): string {
+  const base = process.env.XDG_CONFIG_HOME ?? join(homedir(), ".config");
+  return join(base, "weather-cli");
+}
 
 function getFilePath(): string {
-  return join(process.cwd(), FILE_NAME);
+  return join(getDataDir(), "weather-data.json");
 }
 
 export function loadConfig(): Config {
@@ -22,6 +26,10 @@ export function loadConfig(): Config {
 }
 
 export function saveConfig(config: Config): void {
+  const dir = getDataDir();
+  if (!existsSync(dir)) {
+    mkdirSync(dir, { recursive: true });
+  }
   const filePath = getFilePath();
   writeFileSync(filePath, JSON.stringify(config, null, 2), "utf-8");
 }
